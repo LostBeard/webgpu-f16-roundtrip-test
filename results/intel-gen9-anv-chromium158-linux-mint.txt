@@ -1,5 +1,7 @@
 Live page https://lostbeard.github.io/webgpu-f16-roundtrip-test/ (with the subnormal-flush count in D), 2026-11-28.
-Linux Mint (booted from USB), laptop Intel GPU (Mesa ANV), Chromium 158.0.8127.88.
+Linux Mint 22.3 (booted from USB), kernel 6.14.0-37-generic, Chromium 158.0.8127.88.
+GPU: Intel HD Graphics 620 (KBL GT2) [8086:5916], i915; Vulkan driver Intel open-source Mesa (ANV), Mesa 25.0.7-0ubuntu0.24.04.2, Vulkan apiVersion 1.4.305.
+(The laptop's NVIDIA GeForce 940MX runs nouveau and exposes no Vulkan device, so Chromium used the Intel GPU.)
 chrome://flags: #enable-unsafe-webgpu, #enable-vulkan, #force-enable-webgpu-interop (all Enabled).
 
 Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36

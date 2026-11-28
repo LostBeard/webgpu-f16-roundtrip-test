@@ -6,7 +6,7 @@ In WGSL, `f32(f16(x))` must give `x` rounded to f16. Through Dawn's Vulkan backe
 rounding is gone. Measured in Chromium on Intel GPU hardware (Mesa ANV) and in Dawn on Mesa llvmpipe. `quantizeToF16(x)`, the WGSL builtin for the same round trip, and a value stored
 to an `array<f16>` are both rounded correctly on the same device. On D3D12 (an RTX 4070) every case is correct.
 
-| Case | WGSL | Intel gen-9 (Mesa ANV), Chromium 158 Vulkan, Linux | Mesa llvmpipe 25.2.8, Dawn Vulkan | RTX 4070, Dawn D3D12 |
+| Case | WGSL | Intel HD Graphics 620 (Mesa 25.0.7 ANV), Chromium 158 Vulkan, Linux | Mesa llvmpipe 25.2.8, Dawn Vulkan | RTX 4070, Dawn D3D12 |
 |---|---|---|---|---|
 | `A_convertRoundTrip` | `f32(f16(x))` | **WRONG: 4096 of 4096** | **WRONG: 4096 of 4096** not f16 values | OK |
 | `B_roundTripThroughAdd` | `f32(f16(x) + 0.0h)` | **WRONG: 4096 of 4096** | **WRONG: 4096 of 4096** | OK |
@@ -22,9 +22,11 @@ with Mesa 25.2.8 llvmpipe (LLVM 20.1.2), and the default D3D12 backend on Window
 (driver 32.0.16.2114). 4,096 inputs per case: f32 values that are not f16 values, across the f16 normal range. The page,
 in Chrome 159 on the same Windows machine (D3D12): all six cases OK.
 
-Measured 2026-11-28 on real GPU hardware with the live page: Chromium 158.0.8127.88 on Linux Mint (booted from USB), a
-laptop's Intel GPU (adapter `intel / gen-9`, Mesa's ANV Vulkan driver), WebGPU on Vulkan through `chrome://flags`
-(`#enable-unsafe-webgpu`, `#enable-vulkan`, `#force-enable-webgpu-interop`). Same result as llvmpipe for A, B and C.
+Measured 2026-11-28 on real GPU hardware with the live page: Chromium 158.0.8127.88 on Linux Mint 22.3 (booted from USB,
+kernel 6.14.0-37), a laptop's Intel HD Graphics 620 (Kaby Lake GT2, adapter `intel / gen-9`) on Mesa's ANV Vulkan driver,
+Mesa 25.0.7-0ubuntu0.24.04.2 (Vulkan 1.4.305), WebGPU on Vulkan through `chrome://flags` (`#enable-unsafe-webgpu`,
+`#enable-vulkan`, `#force-enable-webgpu-interop`). Same result as llvmpipe for A, B and C, so two Mesa releases (25.0.7
+ANV, 25.2.8 llvmpipe) and two drivers show it.
 
 `D_f16Division` there returned 0 for exactly the 54 inputs whose f16 quotient is subnormal (the first:
 `x = -0.0005075327935628593`, `y = 8.550524711608887`, f16 quotient `-0.00005936622619628906`). That is allowed: WGSL lets
