@@ -1,0 +1,12 @@
+Live page https://lostbeard.github.io/webgpu-f16-roundtrip-test/ (with the subnormal-flush count in D), 2026-11-28.
+Linux Mint (booted from USB), laptop Intel GPU (Mesa ANV), Chromium 158.0.8127.88.
+chrome://flags: #enable-unsafe-webgpu, #enable-vulkan, #force-enable-webgpu-interop (all Enabled).
+
+Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36
+Adapter: intel / gen-9
+WRONG A_convertRoundTrip     f32(f16(x))                            4096 of 4096 not an f16 value (first: x = 23.19112205505371: got 23.19112205505371, an f16 value is 23.1875)
+WRONG B_roundTripThroughAdd  f32(f16(x) + 0.0h)                     4096 of 4096 not an f16 value (first: x = 23.19112205505371: got 23.19112205505371, an f16 value is 23.1875)
+WRONG C_roundTripThroughLet  let h = f16(x); f32(h)                 4096 of 4096 not an f16 value (first: x = 23.19112205505371: got 23.19112205505371, an f16 value is 23.1875)
+OK    D_f16Division          f32(f16(x) / f16(y))                   0 of 4096 not an f16 value; 54 subnormal results flushed to zero (WGSL allows this)
+OK    E_quantizeToF16        quantizeToF16(x)                       0 of 4096 not an f16 value
+OK    F_storedAsF16          outh[i] = f16(x) (read on the host)    0 of 4096 not an f16 value

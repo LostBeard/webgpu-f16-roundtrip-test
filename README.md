@@ -30,7 +30,9 @@ laptop's Intel GPU (adapter `intel / gen-9`, Mesa's ANV Vulkan driver), WebGPU o
 `x = -0.0005075327935628593`, `y = 8.550524711608887`, f16 quotient `-0.00005936622619628906`). That is allowed: WGSL lets
 the inputs and outputs of the operations listed under floating point accuracy, division among them, be flushed to zero
 ([Differences from IEEE-754](https://www.w3.org/TR/WGSL/#differences-from-ieee754)). The page now counts such a zero as
-an f16 value and reports how many there were, so the table shows only the conversion bug.
+an f16 value and reports how many there were, so the table shows only the conversion bug. Rerun on the same laptop with
+the updated page: A, B and C wrong 4096 of 4096, D OK with 54 subnormal results flushed to zero, E and F OK (full log:
+[results/intel-gen9-anv-chromium158-linux-mint.txt](results/intel-gen9-anv-chromium158-linux-mint.txt)).
 
 ## Why it happens
 
