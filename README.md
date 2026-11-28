@@ -26,7 +26,8 @@ Measured 2026-11-28 on real GPU hardware with the live page: Chromium 158.0.8127
 kernel 6.14.0-37), a laptop's Intel HD Graphics 620 (Kaby Lake GT2, adapter `intel / gen-9`) on Mesa's ANV Vulkan driver,
 Mesa 25.0.7-0ubuntu0.24.04.2 (Vulkan 1.4.305), WebGPU on Vulkan through `chrome://flags` (`#enable-unsafe-webgpu`,
 `#enable-vulkan`, `#force-enable-webgpu-interop`). Same result as llvmpipe for A, B and C, so two Mesa releases (25.0.7
-ANV, 25.2.8 llvmpipe) and two drivers show it.
+ANV, 25.2.8 llvmpipe) and two drivers show it. Dawn directly on the same Intel GPU (Node v22, npm `webgpu` 0.6.2,
+`DAWN_OPTIONS=backend=vulkan`): the same six results, so it is not Chromium-specific.
 
 `D_f16Division` there returned 0 for exactly the 54 inputs whose f16 quotient is subnormal (the first:
 `x = -0.0005075327935628593`, `y = 8.550524711608887`, f16 quotient `-0.00005936622619628906`). That is allowed: WGSL lets

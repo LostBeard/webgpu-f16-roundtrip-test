@@ -12,3 +12,14 @@ WRONG C_roundTripThroughLet  let h = f16(x); f32(h)                 4096 of 4096
 OK    D_f16Division          f32(f16(x) / f16(y))                   0 of 4096 not an f16 value; 54 subnormal results flushed to zero (WGSL allows this)
 OK    E_quantizeToF16        quantizeToF16(x)                       0 of 4096 not an f16 value
 OK    F_storedAsF16          outh[i] = f16(x) (read on the host)    0 of 4096 not an f16 value
+
+Same laptop, Node + Dawn directly (no browser): Node v22.23.5, npm webgpu 0.6.2, repo at cdf44f1, DAWN_OPTIONS=backend=vulkan node probe.mjs
+
+Node v22.23.5, Dawn (npm webgpu), backend=vulkan
+Adapter: intel / gen-9 / intel-r-hd-graphics-620-kbl-gt2- / Intel open-source Mesa driver: Mesa 25.0.7-0ubuntu0.24.04.2
+WRONG A_convertRoundTrip     f32(f16(x))                            4096 of 4096 not an f16 value (first: x = 23.19112205505371: got 23.19112205505371, an f16 value is 23.1875)
+WRONG B_roundTripThroughAdd  f32(f16(x) + 0.0h)                     4096 of 4096 not an f16 value (first: x = 23.19112205505371: got 23.19112205505371, an f16 value is 23.1875)
+WRONG C_roundTripThroughLet  let h = f16(x); f32(h)                 4096 of 4096 not an f16 value (first: x = 23.19112205505371: got 23.19112205505371, an f16 value is 23.1875)
+OK    D_f16Division          f32(f16(x) / f16(y))                   0 of 4096 not an f16 value; 54 subnormal results flushed to zero (WGSL allows this)
+OK    E_quantizeToF16        quantizeToF16(x)                       0 of 4096 not an f16 value
+OK    F_storedAsF16          outh[i] = f16(x) (read on the host)    0 of 4096 not an f16 value
