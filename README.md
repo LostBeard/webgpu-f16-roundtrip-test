@@ -1,0 +1,60 @@
+# webgpu-f16-roundtrip-test
+
+**Test your browser: https://lostbeard.github.io/webgpu-f16-roundtrip-test/**
+
+In WGSL, `f32(f16(x))` must give `x` rounded to f16. Through Dawn's Vulkan backend on Mesa (measured: llvmpipe), it
+gives `x` itself: the f16 rounding is gone. `quantizeToF16(x)`, the WGSL builtin for the same round trip, and a value stored
+to an `array<f16>` are both rounded correctly on the same device. On D3D12 (an RTX 4070) every case is correct.
+
+| Case | WGSL | Mesa llvmpipe 25.2.8, Dawn Vulkan | RTX 4070, Dawn D3D12 |
+|---|---|---|---|
+| `A_convertRoundTrip` | `f32(f16(x))` | **WRONG: 4096 of 4096** not f16 values | OK |
+| `B_roundTripThroughAdd` | `f32(f16(x) + 0.0h)` | **WRONG: 4096 of 4096** | OK |
+| `C_roundTripThroughLet` | `let h = f16(x); f32(h)` | **WRONG: 4096 of 4096** | OK |
+| `D_f16Division` | `f32(f16(x) / f16(y))` | OK | OK |
+| `E_quantizeToF16` | `quantizeToF16(x)` | OK | OK |
+| `F_storedAsF16` | `outh[i] = f16(x)`, read on the host | OK | OK |
+
+For example `x = 23.19112205505371`: `f32(f16(x))` returned `23.19112205505371`; the f16 value is `23.1875`.
+
+Measured 2026-11-27 with Node 24 and Google Dawn (npm `webgpu` 0.6.2): `DAWN_OPTIONS=backend=vulkan` on Ubuntu 24.04 (WSL2)
+with Mesa 25.2.8 llvmpipe (LLVM 20.1.2), and the default D3D12 backend on Windows 11 with an NVIDIA GeForce RTX 4070
+(driver 32.0.16.2114). 4,096 inputs per case: f32 values that are not f16 values, across the f16 normal range.
+
+## Why it happens
+
+- **WGSL requires the rounding.** [WGSL 15.7.6, Floating Point Conversion](https://www.w3.org/TR/WGSL/#floating-point-conversion):
+  when X is not exactly representable in the destination type T and lies between two adjacent finite values of T, "XOut is
+  one of those two values". So `f32(f16(x))` is an f16 value; `x` itself is not a permitted result.
+- **Vulkan allows the driver to drop it, unless the SPIR-V says otherwise.** The Vulkan SPIR-V environment
+  ([Precision and Operation of SPIR-V Instructions](https://registry.khronos.org/vulkan/specs/latest/html/vkspec.html#spirvenv-precision-operation)):
+  "If the operation is not decorated NoContraction then the flags AllowContract, AllowReassoc, AllowRecip, and
+  AllowTransform are assumed", and [SPV_KHR_float_controls2](https://github.com/KhronosGroup/SPIRV-Registry/blob/main/extensions/KHR/SPV_KHR_float_controls2.asciidoc)
+  defines AllowContract as "Rounding steps may be eliminated or may preserve higher bit-depth than the specified types."
+- **Mesa does drop it.** NIR's algebraic optimizer has a fast-math rule `~f2f32(f2f(a)) -> f2f32(a)`, which applies to an
+  inexact (not NoContraction) conversion pair.
+
+So the SPIR-V that Dawn generates for an f32 -> f16 -> f32 round trip has to carry the WGSL requirement (for example
+`NoContraction` on the conversions, or `OpQuantizeToF16`, which the same driver rounds correctly: case E). As emitted now,
+a conforming Vulkan driver may return the unrounded value.
+
+Who it affects: WebGPU code that relies on f16 rounding (emulating .NET `Half` / numpy `float16` / PyTorch fp16 results
+exactly, mixed-precision inference that expects fp16 intermediates) on Chrome or Dawn over Vulkan with a Mesa driver. Only
+llvmpipe has been measured so far; the NIR rule is shared by Mesa's drivers, so results from Intel (ANV) and AMD (RADV)
+hardware on Linux are especially welcome.
+
+Found by [SpawnDev.ILGPU](https://github.com/LostBeard/SpawnDev.ILGPU)'s headless WebGPU test job (Node + Dawn on Mesa
+llvmpipe): `(float)(Half)x` came back unrounded.
+
+## Run it
+
+- **Browser:** open https://lostbeard.github.io/webgpu-f16-roundtrip-test/ and press *Run the test* (needs WebGPU with
+  `shader-f16`). The page prints the adapter and each case.
+- **Node (Dawn directly):** `cd node && npm install && node probe.mjs`. On Linux without a GPU, Mesa's lavapipe through Dawn's
+  Vulkan backend: `DAWN_OPTIONS=backend=vulkan node probe.mjs` (package `mesa-vulkan-drivers`).
+
+Results from other browsers, GPUs and drivers are welcome: open an issue with the printed output.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

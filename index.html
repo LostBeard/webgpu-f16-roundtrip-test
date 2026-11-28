@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebGPU f16 round-trip test</title>
+<style>
+  :root { --bg: #ffffff; --fg: #1b1f24; --muted: #59636e; --ok: #1a7f37; --bad: #cf222e; --code: #f6f8fa; --border: #d0d7de; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --ok: #3fb950; --bad: #f85149; --code: #161b22; --border: #30363d; } }
+  body { background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; margin: 0 auto; max-width: 960px; padding: 16px; }
+  h1 { font-size: 1.5em; margin: 0.4em 0; }
+  p, li { color: var(--fg); }
+  .muted { color: var(--muted); }
+  code, pre { background: var(--code); border: 1px solid var(--border); border-radius: 6px; font: 13px/1.45 ui-monospace, Consolas, monospace; }
+  code { padding: 0 4px; }
+  pre { padding: 12px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+  button { font: inherit; padding: 8px 16px; border-radius: 6px; border: 1px solid var(--border); background: var(--code); color: var(--fg); cursor: pointer; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .ok { color: var(--ok); font-weight: 600; }
+  .bad { color: var(--bad); font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>WebGPU f16 round-trip test</h1>
+<p>WGSL requires a conversion to <code>f16</code> to produce an f16 value (WGSL 15.7.6): <code>f32(f16(x))</code> must be
+<code>x</code> rounded to f16. This page checks that on your GPU and browser with plain WebGPU (no libraries).
+It needs the <code>shader-f16</code> feature.</p>
+<p class="muted">Source and results from other devices: <a href="https://github.com/LostBeard/webgpu-f16-roundtrip-test">github.com/LostBeard/webgpu-f16-roundtrip-test</a></p>
+<p><button id="run">Run the test</button></p>
+<table id="table" hidden>
+  <thead><tr><th>Case</th><th>WGSL</th><th>Result</th></tr></thead>
+  <tbody></tbody>
+</table>
+<pre id="log">Press "Run the test".</pre>
+<script type="module">
+import { run } from './f16test.js'
+const logEl = document.getElementById('log'), table = document.getElementById('table'), tbody = table.querySelector('tbody')
+const log = s => { logEl.textContent += s + '\n' }
+document.getElementById('run').onclick = async () => {
+  logEl.textContent = `${navigator.userAgent}\n`
+  tbody.textContent = ''
+  if (!navigator.gpu) { log('WebGPU is not available in this browser.'); return }
+  try {
+    const r = await run(navigator.gpu, log)
+    if (!r || !r.results.length) return
+    for (const c of r.results) {
+      const tr = document.createElement('tr')
+      const td = t => { const d = document.createElement('td'); d.textContent = t; tr.appendChild(d); return d }
+      td(c.name); td(c.expr)
+      const res = td(c.wrong === 0 ? `OK (${c.n} of ${c.n} are f16 values)` : `WRONG: ${c.wrong} of ${c.n} are not f16 values. First: ${c.first}`)
+      res.className = c.wrong === 0 ? 'ok' : 'bad'
+      tbody.appendChild(tr)
+    }
+    table.hidden = false
+    log('\nPlease add your result (browser, OS, GPU, and the log above) to the repository.')
+  } catch (e) { log(`Error: ${e?.message ?? e}`) }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "webgpu-f16-roundtrip-test-node",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "webgpu": "0.6.2"
+  }
+}
