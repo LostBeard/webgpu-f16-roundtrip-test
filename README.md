@@ -2,18 +2,18 @@
 
 **Test your browser: https://lostbeard.github.io/webgpu-f16-roundtrip-test/**
 
-In WGSL, `f32(f16(x))` must give `x` rounded to f16. Through Dawn's Vulkan backend on Mesa (measured: llvmpipe), it
-gives `x` itself: the f16 rounding is gone. `quantizeToF16(x)`, the WGSL builtin for the same round trip, and a value stored
+In WGSL, `f32(f16(x))` must give `x` rounded to f16. Through Dawn's Vulkan backend on Mesa it gives `x` itself: the f16
+rounding is gone. Measured in Chromium on Intel GPU hardware (Mesa ANV) and in Dawn on Mesa llvmpipe. `quantizeToF16(x)`, the WGSL builtin for the same round trip, and a value stored
 to an `array<f16>` are both rounded correctly on the same device. On D3D12 (an RTX 4070) every case is correct.
 
-| Case | WGSL | Mesa llvmpipe 25.2.8, Dawn Vulkan | RTX 4070, Dawn D3D12 |
-|---|---|---|---|
-| `A_convertRoundTrip` | `f32(f16(x))` | **WRONG: 4096 of 4096** not f16 values | OK |
-| `B_roundTripThroughAdd` | `f32(f16(x) + 0.0h)` | **WRONG: 4096 of 4096** | OK |
-| `C_roundTripThroughLet` | `let h = f16(x); f32(h)` | **WRONG: 4096 of 4096** | OK |
-| `D_f16Division` | `f32(f16(x) / f16(y))` | OK | OK |
-| `E_quantizeToF16` | `quantizeToF16(x)` | OK | OK |
-| `F_storedAsF16` | `outh[i] = f16(x)`, read on the host | OK | OK |
+| Case | WGSL | Intel gen-9 (Mesa ANV), Chromium 158 Vulkan, Linux | Mesa llvmpipe 25.2.8, Dawn Vulkan | RTX 4070, Dawn D3D12 |
+|---|---|---|---|---|
+| `A_convertRoundTrip` | `f32(f16(x))` | **WRONG: 4096 of 4096** | **WRONG: 4096 of 4096** not f16 values | OK |
+| `B_roundTripThroughAdd` | `f32(f16(x) + 0.0h)` | **WRONG: 4096 of 4096** | **WRONG: 4096 of 4096** | OK |
+| `C_roundTripThroughLet` | `let h = f16(x); f32(h)` | **WRONG: 4096 of 4096** | **WRONG: 4096 of 4096** | OK |
+| `D_f16Division` | `f32(f16(x) / f16(y))` | OK (the 54 subnormal quotients flushed to zero, which WGSL allows) | OK | OK |
+| `E_quantizeToF16` | `quantizeToF16(x)` | OK | OK | OK |
+| `F_storedAsF16` | `outh[i] = f16(x)`, read on the host | OK | OK | OK |
 
 For example `x = 23.19112205505371`: `f32(f16(x))` returned `23.19112205505371`; the f16 value is `23.1875`.
 
@@ -21,6 +21,16 @@ Measured 2026-11-27 with Node 24 and Google Dawn (npm `webgpu` 0.6.2): `DAWN_OPT
 with Mesa 25.2.8 llvmpipe (LLVM 20.1.2), and the default D3D12 backend on Windows 11 with an NVIDIA GeForce RTX 4070
 (driver 32.0.16.2114). 4,096 inputs per case: f32 values that are not f16 values, across the f16 normal range. The page,
 in Chrome 159 on the same Windows machine (D3D12): all six cases OK.
+
+Measured 2026-11-28 on real GPU hardware with the live page: Chromium 158.0.8127.88 on Linux Mint (booted from USB), a
+laptop's Intel GPU (adapter `intel / gen-9`, Mesa's ANV Vulkan driver), WebGPU on Vulkan through `chrome://flags`
+(`#enable-unsafe-webgpu`, `#enable-vulkan`, `#force-enable-webgpu-interop`). Same result as llvmpipe for A, B and C.
+
+`D_f16Division` there returned 0 for exactly the 54 inputs whose f16 quotient is subnormal (the first:
+`x = -0.0005075327935628593`, `y = 8.550524711608887`, f16 quotient `-0.00005936622619628906`). That is allowed: WGSL lets
+the inputs and outputs of the operations listed under floating point accuracy, division among them, be flushed to zero
+([Differences from IEEE-754](https://www.w3.org/TR/WGSL/#differences-from-ieee754)). The page now counts such a zero as
+an f16 value and reports how many there were, so the table shows only the conversion bug.
 
 ## Why it happens
 
@@ -40,9 +50,9 @@ So the SPIR-V that Dawn generates for an f32 -> f16 -> f32 round trip has to car
 a conforming Vulkan driver may return the unrounded value.
 
 Who it affects: WebGPU code that relies on f16 rounding (emulating .NET `Half` / numpy `float16` / PyTorch fp16 results
-exactly, mixed-precision inference that expects fp16 intermediates) on Chrome or Dawn over Vulkan with a Mesa driver. Only
-llvmpipe has been measured so far; the NIR rule is shared by Mesa's drivers, so results from Intel (ANV) and AMD (RADV)
-hardware on Linux are especially welcome.
+exactly, mixed-precision inference that expects fp16 intermediates) on Chrome or Dawn over Vulkan with a Mesa driver.
+Measured on Intel (ANV) hardware in Chromium and on llvmpipe; the NIR rule is shared by Mesa's drivers, so results from AMD
+(RADV) hardware on Linux are especially welcome.
 
 Found by [SpawnDev.ILGPU](https://github.com/LostBeard/SpawnDev.ILGPU)'s headless WebGPU test job (Node + Dawn on Mesa
 llvmpipe): `(float)(Half)x` came back unrounded.

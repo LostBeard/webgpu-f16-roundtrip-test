@@ -82,7 +82,7 @@ export async function run(gpu, log, { n = 4096 } = {}) {
     await read.mapAsync(GPUMapMode.READ)
     const raw = read.getMappedRange().slice(0); read.unmap()
     const got = isHalf ? Array.from(new Uint16Array(raw, 0, n), half) : Array.from(new Float32Array(raw, 0, n))
-    let wrong = 0, first = ''
+    let wrong = 0, first = '', flushed = 0
     for (let i = 0; i < n; i++) {
       const want = name === 'D_f16Division' ? f16round(f16round(x[i]) / f16round(y[i])) : f16round(x[i])
       // A conversion may give either f16 neighbour of the exact value (WGSL 15.7.6); an f16 division may be off by 2.5 ULP
@@ -90,10 +90,13 @@ export async function run(gpu, log, { n = 4096 } = {}) {
       const ok = name === 'D_f16Division'
         ? got[i] === want || withinUlps(got[i], f16round(x[i]) / f16round(y[i]), 2.5)
         : got[i] === want || withinUlps(got[i], x[i], 1)
+      // WGSL may flush subnormal inputs and outputs of a division to zero ("Differences from IEEE-754", flush to zero):
+      // a zero where the f16 quotient or input is subnormal is allowed, counted apart so it never reads as the bug
+      if (!ok && name === 'D_f16Division' && got[i] === 0 && (Math.abs(want) < 2 ** -14 || Math.abs(f16round(x[i])) < 2 ** -14)) { flushed++; continue }
       if (!ok) { if (wrong++ === 0) first = `x = ${x[i]}${name === 'D_f16Division' ? `, y = ${y[i]}` : ''}: got ${got[i]}, an f16 value is ${want}` }
     }
-    results.push({ name, expr, wrong, n, first })
-    log(`${wrong === 0 ? 'OK   ' : 'WRONG'} ${name.padEnd(22)} ${expr.padEnd(38)} ${wrong} of ${n} not an f16 value${first ? ` (first: ${first})` : ''}`)
+    results.push({ name, expr, wrong, n, first, flushed })
+    log(`${wrong === 0 ? 'OK   ' : 'WRONG'} ${name.padEnd(22)} ${expr.padEnd(38)} ${wrong} of ${n} not an f16 value${first ? ` (first: ${first})` : ''}${flushed ? `; ${flushed} subnormal results flushed to zero (WGSL allows this)` : ''}`)
   }
   device.destroy()
   return { adapter: desc, results }

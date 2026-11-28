@@ -48,7 +48,8 @@ document.getElementById('run').onclick = async () => {
       const tr = document.createElement('tr')
       const td = t => { const d = document.createElement('td'); d.textContent = t; tr.appendChild(d); return d }
       td(c.name); td(c.expr)
-      const res = td(c.wrong === 0 ? `OK (${c.n} of ${c.n} are f16 values)` : `WRONG: ${c.wrong} of ${c.n} are not f16 values. First: ${c.first}`)
+      const flushNote = c.flushed ? `; ${c.flushed} subnormal results flushed to zero, which WGSL allows` : ''
+      const res = td(c.wrong === 0 ? `OK (${c.n - (c.flushed || 0)} of ${c.n} are f16 values${flushNote})` : `WRONG: ${c.wrong} of ${c.n} are not f16 values. First: ${c.first}${flushNote}`)
       res.className = c.wrong === 0 ? 'ok' : 'bad'
       tbody.appendChild(tr)
     }
