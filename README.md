@@ -19,7 +19,8 @@ For example `x = 23.19112205505371`: `f32(f16(x))` returned `23.19112205505371`;
 
 Measured 2026-11-27 with Node 24 and Google Dawn (npm `webgpu` 0.6.2): `DAWN_OPTIONS=backend=vulkan` on Ubuntu 24.04 (WSL2)
 with Mesa 25.2.8 llvmpipe (LLVM 20.1.2), and the default D3D12 backend on Windows 11 with an NVIDIA GeForce RTX 4070
-(driver 32.0.16.2114). 4,096 inputs per case: f32 values that are not f16 values, across the f16 normal range.
+(driver 32.0.16.2114). 4,096 inputs per case: f32 values that are not f16 values, across the f16 normal range. The page,
+in Chrome 159 on the same Windows machine (D3D12): all six cases OK.
 
 ## Why it happens
 
