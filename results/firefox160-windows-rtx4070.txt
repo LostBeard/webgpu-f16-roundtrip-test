@@ -1,0 +1,12 @@
+Live page https://lostbeard.github.io/webgpu-f16-roundtrip-test/, 2026-11-28. Firefox 160.0 (WebGPU = wgpu/naga, not Dawn/Tint),
+Windows 11, NVIDIA GeForce RTX 4070 (D3D12), throwaway profile, dom.webgpu.enabled = true, shader-f16 available.
+Driven with puppeteer-core 24 (WebDriver BiDi). Firefox does not report adapter info (vendor/architecture empty).
+
+Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:160.0) Gecko/20100101 Firefox/160.0
+Adapter: (no info)
+OK    A_convertRoundTrip     f32(f16(x))                            0 of 4096 not an f16 value
+OK    B_roundTripThroughAdd  f32(f16(x) + 0.0h)                     0 of 4096 not an f16 value
+OK    C_roundTripThroughLet  let h = f16(x); f32(h)                 0 of 4096 not an f16 value
+OK    D_f16Division          f32(f16(x) / f16(y))                   0 of 4096 not an f16 value
+OK    E_quantizeToF16        quantizeToF16(x)                       0 of 4096 not an f16 value
+OK    F_storedAsF16          outh[i] = f16(x) (read on the host)    0 of 4096 not an f16 value

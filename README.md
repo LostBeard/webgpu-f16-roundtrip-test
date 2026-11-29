@@ -29,6 +29,10 @@ Mesa 25.0.7-0ubuntu0.24.04.2 (Vulkan 1.4.305), WebGPU on Vulkan through `chrome:
 ANV, 25.2.8 llvmpipe) and two drivers show it. Dawn directly on the same Intel GPU (Node v22, npm `webgpu` 0.6.2,
 `DAWN_OPTIONS=backend=vulkan`): the same six results, so it is not Chromium-specific.
 
+Firefox 160 (WebGPU through wgpu/naga, not Dawn/Tint) on the Windows RTX 4070 machine: all six cases OK
+([results/firefox160-windows-rtx4070.txt](results/firefox160-windows-rtx4070.txt)). That is D3D12, where Chrome is also
+correct; Firefox on Linux with a Mesa Vulkan driver has not been measured yet.
+
 `D_f16Division` there returned 0 for exactly the 54 inputs whose f16 quotient is subnormal (the first:
 `x = -0.0005075327935628593`, `y = 8.550524711608887`, f16 quotient `-0.00005936622619628906`). That is allowed: WGSL lets
 the inputs and outputs of the operations listed under floating point accuracy, division among them, be flushed to zero
