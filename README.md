@@ -49,6 +49,9 @@ f16 value is -4.4453125). `quantizeToF16` and a stored f16 are correct on every 
 ([results/windows10-intel-hd620-and-geforce-940mx.txt](results/windows10-intel-hd620-and-geforce-940mx.txt)). This is
 Chrome's default configuration on Windows.
 
+AMD Radeon RX 590 (Polaris, Windows 10, driver 31.0.21925.1001): no `shader-f16` on D3D12 or Vulkan, so not testable
+([results/windows10-amd-rx590.txt](results/windows10-amd-rx590.txt)).
+
 `D_f16Division` there returned 0 for exactly the 54 inputs whose f16 quotient is subnormal (the first:
 `x = -0.0005075327935628593`, `y = 8.550524711608887`, f16 quotient `-0.00005936622619628906`). That is allowed: WGSL lets
 the inputs and outputs of the operations listed under floating point accuracy, division among them, be flushed to zero
@@ -86,7 +89,8 @@ llvmpipe): `(float)(Half)x` came back unrounded.
 
 - **Browser:** open https://lostbeard.github.io/webgpu-f16-roundtrip-test/ and press *Run the test* (needs WebGPU with
   `shader-f16`). The page prints the adapter and each case.
-- **Node (Dawn directly):** `cd node && npm install && node probe.mjs`. On Linux without a GPU, Mesa's lavapipe through Dawn's
+- **Node (Dawn directly):** `cd node && npm install && node probe.mjs`. Node 20 or later (the repo root's `package.json` marks the shared `f16test.js` as an ES module). On Windows, if Dawn's Vulkan backend
+  fails with `vulkan-1.dll Windows Error: 87`, copying `C:\Windows\System32ulkan-1.dll` next to `node_modules\webgpu\dist\win32-x64\dawn.node` fixed it on two machines. On Linux without a GPU, Mesa's lavapipe through Dawn's
   Vulkan backend: `DAWN_OPTIONS=backend=vulkan node probe.mjs` (package `mesa-vulkan-drivers`).
 
 Results from other browsers, GPUs and drivers are welcome: open an issue with the printed output.

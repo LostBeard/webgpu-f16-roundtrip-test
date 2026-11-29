@@ -1,0 +1,12 @@
+2026-11-28, Windows 10 Home 10.0.19045, AMD Radeon RX 590 Series (Polaris, "gcn-4"), driver 31.0.21925.1001 (2026-05-19),
+the machine's only GPU. Result: no shader-f16 on any path, so there is nothing to test on this card.
+
+Chrome 158.0.8127.89 (headless, throwaway profile, default D3D12):
+  Adapter: amd / gcn-4
+  This adapter does not support shader-f16; nothing to test.
+Node v20.5.1 + npm webgpu 0.6.2, D3D12:
+  Adapter: amd / gcn-4 / radeon-rx-590-series / D3D12 driver version 31.0.21925.1001
+  This adapter does not support shader-f16; nothing to test.
+Node v20.5.1 + npm webgpu 0.6.2, DAWN_OPTIONS='backend=vulkan adapter=Radeon' (vulkan-1.dll copied next to dawn.node):
+  Adapter: amd / gcn-4 / radeon-rx-590-series / AMD proprietary driver: 26.5.2 (AMD proprietary shader compiler) 2.0.279
+  This adapter does not support shader-f16; nothing to test.
