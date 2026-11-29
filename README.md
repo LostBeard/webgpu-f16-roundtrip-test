@@ -2,8 +2,8 @@
 
 **Test your browser: https://lostbeard.github.io/webgpu-f16-roundtrip-test/**
 
-**Reported:** Chromium issue [591244206](https://issues.chromium.org/issues/591244206) (Dawn / Tint). Firefox reproduces it on the
-same Mesa GPU, so wgpu/naga needs the same fix.
+**Reported:** Chromium issue [591244206](https://issues.chromium.org/issues/591244206) (Dawn / Tint) and
+[gfx-rs/wgpu#11161](https://github.com/gfx-rs/wgpu/issues/11161) (naga): Firefox fails the same way on the same GPUs.
 
 In WGSL, `f32(f16(x))` must give `x` rounded to f16. Through Dawn's Vulkan backend on Mesa it gives `x` itself: the f16
 rounding is gone. Measured in Chromium on Intel GPU hardware (Mesa ANV) and in Dawn on Mesa llvmpipe. `quantizeToF16(x)`, the WGSL builtin for the same round trip, and a value stored
