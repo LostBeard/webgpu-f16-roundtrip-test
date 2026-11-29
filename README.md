@@ -31,7 +31,13 @@ ANV, 25.2.8 llvmpipe) and two drivers show it. Dawn directly on the same Intel G
 
 Firefox 160 (WebGPU through wgpu/naga, not Dawn/Tint) on the Windows RTX 4070 machine: all six cases OK
 ([results/firefox160-windows-rtx4070.txt](results/firefox160-windows-rtx4070.txt)). That is D3D12, where Chrome is also
-correct; Firefox on Linux with a Mesa Vulkan driver has not been measured yet.
+correct.
+
+**Firefox on the Linux Intel laptop reproduces it**: Firefox 146.0.1, same Intel HD 620 / Mesa 25.0.7, only
+`dom.webgpu.enabled` set: A, B and C wrong 4096 of 4096, D, E and F OK
+([results/firefox146-linux-mint-intel-hd620.txt](results/firefox146-linux-mint-intel-hd620.txt)). Firefox's WebGPU uses
+wgpu/naga, not Dawn/Tint, so two independent WGSL compilers give the same unrounded result on Vulkan + Mesa: neither
+marks the conversions so that the driver must keep the rounding.
 
 `D_f16Division` there returned 0 for exactly the 54 inputs whose f16 quotient is subnormal (the first:
 `x = -0.0005075327935628593`, `y = 8.550524711608887`, f16 quotient `-0.00005936622619628906`). That is allowed: WGSL lets
@@ -54,7 +60,7 @@ the updated page: A, B and C wrong 4096 of 4096, D OK with 54 subnormal results 
 - **Mesa does drop it.** NIR's algebraic optimizer has a fast-math rule `~f2f32(f2f(a)) -> f2f32(a)`, which applies to an
   inexact (not NoContraction) conversion pair.
 
-So the SPIR-V that Dawn generates for an f32 -> f16 -> f32 round trip has to carry the WGSL requirement (for example
+So the SPIR-V that Dawn (and wgpu/naga) generates for an f32 -> f16 -> f32 round trip has to carry the WGSL requirement (for example
 `NoContraction` on the conversions, or `OpQuantizeToF16`, which the same driver rounds correctly: case E). As emitted now,
 a conforming Vulkan driver may return the unrounded value.
 
