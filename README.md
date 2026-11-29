@@ -89,9 +89,12 @@ llvmpipe): `(float)(Half)x` came back unrounded.
 
 - **Browser:** open https://lostbeard.github.io/webgpu-f16-roundtrip-test/ and press *Run the test* (needs WebGPU with
   `shader-f16`). The page prints the adapter and each case.
-- **Node (Dawn directly):** `cd node && npm install && node probe.mjs`. Node 20 or later (the repo root's `package.json` marks the shared `f16test.js` as an ES module). On Windows, if Dawn's Vulkan backend
-  fails with `vulkan-1.dll Windows Error: 87`, copying `C:\Windows\System32ulkan-1.dll` next to `node_modules\webgpu\dist\win32-x64\dawn.node` fixed it on two machines. On Linux without a GPU, Mesa's lavapipe through Dawn's
-  Vulkan backend: `DAWN_OPTIONS=backend=vulkan node probe.mjs` (package `mesa-vulkan-drivers`).
+- **Node (Dawn directly):** `cd node && npm install && node probe.mjs` (Node 20 or later; the repo root's `package.json`
+  marks the shared `f16test.js` as an ES module). On Linux without a GPU, Mesa's lavapipe through Dawn's Vulkan backend:
+  `DAWN_OPTIONS=backend=vulkan node probe.mjs` (package `mesa-vulkan-drivers`). Pick a GPU by name with
+  `DAWN_OPTIONS="backend=vulkan adapter=Intel"`. On Windows, if Dawn's Vulkan backend fails with
+  `vulkan-1.dll Windows Error: 87`, copying `C:\Windows\System32\vulkan-1.dll` next to
+  `node_modules\webgpu\dist\win32-x64\dawn.node` fixed it on two machines.
 
 Results from other browsers, GPUs and drivers are welcome: open an issue with the printed output.
 
