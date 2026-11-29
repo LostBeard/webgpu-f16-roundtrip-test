@@ -42,6 +42,13 @@ correct.
 wgpu/naga, not Dawn/Tint, so two independent WGSL compilers give the same unrounded result on Vulkan + Mesa: neither
 marks the conversions so that the driver must keep the rounding.
 
+**Not only Mesa: the same Intel GPU on Windows, with Intel's own driver (31.0.101.2145), does not round either**, on
+Vulkan and on D3D12, in Chrome 158, Edge 158 and Dawn directly, and there even native f16 division is unrounded (case D
+wrong 4096 of 4096: `f16(x) / f16(y)` for x = 23.19112205505371, y = -5.2134928703308105 gives -4.448288917541504; the
+f16 value is -4.4453125). `quantizeToF16` and a stored f16 are correct on every device measured so far
+([results/windows10-intel-hd620-and-geforce-940mx.txt](results/windows10-intel-hd620-and-geforce-940mx.txt)). This is
+Chrome's default configuration on Windows.
+
 `D_f16Division` there returned 0 for exactly the 54 inputs whose f16 quotient is subnormal (the first:
 `x = -0.0005075327935628593`, `y = 8.550524711608887`, f16 quotient `-0.00005936622619628906`). That is allowed: WGSL lets
 the inputs and outputs of the operations listed under floating point accuracy, division among them, be flushed to zero

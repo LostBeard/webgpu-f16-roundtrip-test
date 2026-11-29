@@ -1,0 +1,34 @@
+2026-11-28, the same laptop booted into Windows 10 Pro 22H2 (build 19045.6466), repo commit 6f4791b.
+GPUs: Intel HD Graphics 620, driver 31.0.101.2145 (2026-09-01); NVIDIA GeForce 940MX, driver 26.21.14.3063 (2019-05-04).
+Node v22.23.5 (portable), npm webgpu 0.6.2. System Vulkan loader vulkan-1.dll 1.3.204.1 (copied next to dawn.node: Dawn's
+first Vulkan load failed with "Couldn't load Vulkan: DynamicLib.Open: vulkan-1.dll Windows Error: 87").
+
+Summary: on Intel's own Windows drivers the HD 620 does NOT round either, on Vulkan AND D3D12, and here even native f16
+division comes back unrounded (case D wrong 4096 of 4096: f16 arithmetic at f32 precision). quantizeToF16 and a stored f16
+are correct. The GeForce 940MX (Maxwell) exposes no shader-f16 on Vulkan or D3D12.
+
+=== Node + Dawn, DAWN_OPTIONS='backend=vulkan adapter=Intel'
+Adapter: intel / gen-9 / intel-r-hd-graphics-620 / Intel Corporation: Intel driver 101.2145
+WRONG A_convertRoundTrip     f32(f16(x))                            4096 of 4096 not an f16 value (first: x = 23.19112205505371: got 23.19112205505371, an f16 value is 23.1875)
+WRONG B_roundTripThroughAdd  f32(f16(x) + 0.0h)                     4096 of 4096 not an f16 value (first: x = 23.19112205505371: got 23.19112205505371, an f16 value is 23.1875)
+WRONG C_roundTripThroughLet  let h = f16(x); f32(h)                 4096 of 4096 not an f16 value (first: x = 23.19112205505371: got 23.19112205505371, an f16 value is 23.1875)
+WRONG D_f16Division          f32(f16(x) / f16(y))                   4096 of 4096 not an f16 value (first: x = 23.19112205505371, y = -5.2134928703308105: got -4.448288917541504, an f16 value is -4.4453125)
+OK    E_quantizeToF16        quantizeToF16(x)                       0 of 4096 not an f16 value
+OK    F_storedAsF16          outh[i] = f16(x) (read on the host)    0 of 4096 not an f16 value
+
+=== Node + Dawn, no DAWN_OPTIONS (D3D12, picked the Intel)
+Adapter: intel / gen-9 / intel-r-hd-graphics-620 / D3D12 driver version 31.0.101.2145
+(identical to the Vulkan run: A-D WRONG 4096 of 4096 with the same first values, E-F OK)
+
+=== Chrome 158.0.8127.88, default settings, throwaway profile (backend not checked in chrome://gpu; D3D12 is the default)
+Adapter: intel / gen-9
+(identical: A-D WRONG 4096 of 4096 with the same first values, E-F OK)
+
+=== Edge 158.0.4370.45, default settings, throwaway profile
+Adapter: intel / gen-9
+(identical to Chrome)
+
+=== Node + Dawn on the GeForce 940MX: Vulkan (NVIDIA 430.63) and D3D12 (26.21.14.3063)
+This adapter does not support shader-f16; nothing to test.
+
+=== Firefox 123.0: no WebGPU in this release ("WebGPU is not yet available in Release or Beta builds.")
