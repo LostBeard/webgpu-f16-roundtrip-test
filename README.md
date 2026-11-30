@@ -85,6 +85,31 @@ Measured on Intel (ANV) hardware in Chromium and on llvmpipe; the NIR rule is sh
 Found by [SpawnDev.ILGPU](https://github.com/LostBeard/SpawnDev.ILGPU)'s headless WebGPU test job (Node + Dawn on Mesa
 llvmpipe): `(float)(Half)x` came back unrounded.
 
+## Does `NoContraction` fix it? Yes (measured on Mesa)
+
+[`nocontraction-test/`](nocontraction-test/) runs the same shader as raw SPIR-V on lavapipe (Mesa 25.2.8, LLVM 20.1.2,
+Ubuntu 24.04 in WSL) with a real Vulkan compute dispatch: `out[i] = f32(f16(xs[i]))`, 4,096 inputs that are not
+f16-representable, read from a storage buffer (the output buffer is pre-filled with garbage, so an inert dispatch cannot pass).
+The SPIR-V is naga 29.0.3's output; each variant differs from it only by the decoration lines shown.
+
+| Variant | Rounded to f16 | Unrounded (`== x`) |
+|---|---|---|
+| naga's output, undecorated | **0 / 4096** | 4096 |
+| `OpDecorate %conv NoContraction` on the f32 -> f16 `OpFConvert` | 4096 / 4096 | 0 |
+| `NoContraction` on the f16 -> f32 `OpFConvert` | 4096 / 4096 | 0 |
+| `NoContraction` on both | 4096 / 4096 | 0 |
+| `FPFastMathMode None` (SPV_KHR_float_controls2) on either or both | 4096 / 4096 | 0 |
+| `quantizeToF16` (control) | 4096 / 4096 | 0 |
+
+For example, 23.19112205505371 comes back unchanged undecorated and as 23.1875 (its f16 value) decorated. The reference is
+IEEE binary16 round-to-nearest-even (Python's `struct` `'e'` format). So one `NoContraction` decoration on the narrowing
+conversion is enough for Mesa to keep the rounding WGSL requires.
+
+To reproduce: on any OS, `naga roundtrip.wgsl roundtrip.spv`, `naga quantize.wgsl quantize.spv`, `python patch_spv.py
+roundtrip.spv` (writes the `v_*.spv` variants and a text dump of each); then on Linux with `mesa-vulkan-drivers`,
+`bash run.sh`. Both Python scripts use only the standard library (`vkrun.py` calls `libvulkan.so.1` through `ctypes`). The
+recorded run is [`nocontraction-test/run-output.txt`](nocontraction-test/run-output.txt).
+
 ## Run it
 
 - **Browser:** open https://lostbeard.github.io/webgpu-f16-roundtrip-test/ and press *Run the test* (needs WebGPU with

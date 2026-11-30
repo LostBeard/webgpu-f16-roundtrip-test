@@ -1,0 +1,31 @@
+mesa-vulkan-drivers: 25.2.8-0ubuntu0.24.04.2
+### device WITHOUT VK_KHR_shader_float_controls2
+physical devices: 1; using: llvmpipe (LLVM 20.1.2, 256 bits) | driver: llvmpipe | Mesa 25.2.8-0ubuntu0.24.04.2 (LLVM 20.1.2)
+supported: shaderFloat16=1 storageBuffer16BitAccess=1 uniformAndStorageBuffer16BitAccess=1 storageInputOutput16=0 VK_KHR_shader_float_controls2=True shaderFloatControls2=1
+device created; extensions enabled: (none)
+quantize.spv                 rounded-to-f16 4096/4096 | unrounded (==x)    0 | other 0 | inputs already f16: 0
+    x=23.19112205505371 -> 23.1875 (f16 23.1875), x=1.000244140625 -> 1.0 (f16 1.0), x=1.00048828125 -> 1.0 (f16 1.0), x=1.00146484375 -> 1.001953125 (f16 1.001953125)
+v_base.spv                   rounded-to-f16    0/4096 | unrounded (==x) 4096 | other 0 | inputs already f16: 0
+    x=23.19112205505371 -> 23.19112205505371 (f16 23.1875), x=1.000244140625 -> 1.000244140625 (f16 1.0), x=1.00048828125 -> 1.00048828125 (f16 1.0), x=1.00146484375 -> 1.00146484375 (f16 1.001953125)
+v_nc_narrow.spv              rounded-to-f16 4096/4096 | unrounded (==x)    0 | other 0 | inputs already f16: 0
+    x=23.19112205505371 -> 23.1875 (f16 23.1875), x=1.000244140625 -> 1.0 (f16 1.0), x=1.00048828125 -> 1.0 (f16 1.0), x=1.00146484375 -> 1.001953125 (f16 1.001953125)
+v_nc_widen.spv               rounded-to-f16 4096/4096 | unrounded (==x)    0 | other 0 | inputs already f16: 0
+    x=23.19112205505371 -> 23.1875 (f16 23.1875), x=1.000244140625 -> 1.0 (f16 1.0), x=1.00048828125 -> 1.0 (f16 1.0), x=1.00146484375 -> 1.001953125 (f16 1.001953125)
+v_nc_both.spv                rounded-to-f16 4096/4096 | unrounded (==x)    0 | other 0 | inputs already f16: 0
+    x=23.19112205505371 -> 23.1875 (f16 23.1875), x=1.000244140625 -> 1.0 (f16 1.0), x=1.00048828125 -> 1.0 (f16 1.0), x=1.00146484375 -> 1.001953125 (f16 1.001953125)
+### device WITH VK_KHR_shader_float_controls2 + shaderFloatControls2
+physical devices: 1; using: llvmpipe (LLVM 20.1.2, 256 bits) | driver: llvmpipe | Mesa 25.2.8-0ubuntu0.24.04.2 (LLVM 20.1.2)
+supported: shaderFloat16=1 storageBuffer16BitAccess=1 uniformAndStorageBuffer16BitAccess=1 storageInputOutput16=0 VK_KHR_shader_float_controls2=True shaderFloatControls2=1
+device created; extensions enabled: VK_KHR_shader_float_controls2
+quantize.spv                 rounded-to-f16 4096/4096 | unrounded (==x)    0 | other 0 | inputs already f16: 0
+    x=23.19112205505371 -> 23.1875 (f16 23.1875), x=1.000244140625 -> 1.0 (f16 1.0), x=1.00048828125 -> 1.0 (f16 1.0), x=1.00146484375 -> 1.001953125 (f16 1.001953125)
+v_base.spv                   rounded-to-f16    0/4096 | unrounded (==x) 4096 | other 0 | inputs already f16: 0
+    x=23.19112205505371 -> 23.19112205505371 (f16 23.1875), x=1.000244140625 -> 1.000244140625 (f16 1.0), x=1.00048828125 -> 1.00048828125 (f16 1.0), x=1.00146484375 -> 1.00146484375 (f16 1.001953125)
+v_fm_narrow.spv              rounded-to-f16 4096/4096 | unrounded (==x)    0 | other 0 | inputs already f16: 0
+    x=23.19112205505371 -> 23.1875 (f16 23.1875), x=1.000244140625 -> 1.0 (f16 1.0), x=1.00048828125 -> 1.0 (f16 1.0), x=1.00146484375 -> 1.001953125 (f16 1.001953125)
+v_fm_widen.spv               rounded-to-f16 4096/4096 | unrounded (==x)    0 | other 0 | inputs already f16: 0
+    x=23.19112205505371 -> 23.1875 (f16 23.1875), x=1.000244140625 -> 1.0 (f16 1.0), x=1.00048828125 -> 1.0 (f16 1.0), x=1.00146484375 -> 1.001953125 (f16 1.001953125)
+v_fm_both.spv                rounded-to-f16 4096/4096 | unrounded (==x)    0 | other 0 | inputs already f16: 0
+    x=23.19112205505371 -> 23.1875 (f16 23.1875), x=1.000244140625 -> 1.0 (f16 1.0), x=1.00048828125 -> 1.0 (f16 1.0), x=1.00146484375 -> 1.001953125 (f16 1.001953125)
+v_nc_narrow.spv              rounded-to-f16 4096/4096 | unrounded (==x)    0 | other 0 | inputs already f16: 0
+    x=23.19112205505371 -> 23.1875 (f16 23.1875), x=1.000244140625 -> 1.0 (f16 1.0), x=1.00048828125 -> 1.0 (f16 1.0), x=1.00146484375 -> 1.001953125 (f16 1.001953125)

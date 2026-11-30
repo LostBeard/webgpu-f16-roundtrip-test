@@ -1,0 +1,65 @@
+; SPIR-V version 0x00010000, bound 37
+OpCapability 1
+OpCapability 9
+OpCapability 4433
+OpCapability 4434
+OpCapability 4436
+OpExtension "SPV_KHR_storage_buffer_storage_class"
+OpExtInstImport ""
+OpMemoryModel 0 1
+OpEntryPoint 5 17 1852399981 0 14
+OpExecutionMode 17 17 64 1 1
+OpDecorate %4 ArrayStride 4
+OpDecorate %7 NonWritable
+OpDecorate %7 DescriptorSet 0
+OpDecorate %7 Binding 0
+OpDecorate %8 Block
+OpMemberDecorate 8 0 35 0
+OpDecorate %10 DescriptorSet 0
+OpDecorate %10 Binding 1
+OpDecorate %11 Block
+OpMemberDecorate 11 0 35 0
+OpDecorate %14 BuiltIn 28
+OpDecorate %35 NoContraction
+OpTypeVoid 2
+OpTypeFloat 3 32
+OpTypeRuntimeArray 4 3
+OpTypeInt 6 32 0
+OpTypeVector 5 6 3
+OpTypeStruct 8 4
+OpTypePointer 9 12 8
+OpVariable 9 7 12
+OpTypeStruct 11 4
+OpTypePointer 12 12 11
+OpVariable 12 10 12
+OpTypePointer 15 1 5
+OpVariable 15 14 1
+OpTypeFunction 18 2
+OpTypePointer 19 12 4
+OpConstant 6 20 0
+OpTypeBool 26
+OpTypePointer 30 12 3
+OpTypeFloat 33 16
+OpFunction 2 17 0 18
+OpLabel 13
+OpLoad 5 16 14
+OpAccessChain 19 21 7 20
+OpAccessChain 19 22 10 20
+OpBranch 23
+OpLabel 23
+OpCompositeExtract 6 24 16 0
+OpArrayLength 6 25 7 0
+OpUGreaterThanEqual 26 27 24 25
+OpSelectionMerge 28 0
+OpBranchConditional 27 29 28
+OpLabel 29
+OpReturn
+OpLabel 28
+OpAccessChain 30 31 21 24
+OpLoad 3 32 31
+%34 = OpFConvert %33 %32
+%35 = OpFConvert %3 %34
+OpAccessChain 30 36 22 24
+OpStore 36 35
+OpReturn
+OpFunctionEnd
